@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOID DRONE — Command Interface</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo-mark">
+        <span class="logo-hex">⬡</span>
+        <span class="logo-text">VOID<em>DRONE</em></span>
+      </div>
+      <div class="header-divider"></div>
+      <span class="header-sub">AERIAL INTELLIGENCE SYSTEM v2.1</span>
+    </div>
+
+    <div class="topbar-center">
+      <div class="status-pill" id="conn-pill">
+        <span class="pulse-dot" id="pulse-dot"></span>
+        <span id="conn-text">OFFLINE</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="stat-block">
+        <span class="stat-label">BATT</span>
+        <span class="stat-value" id="batt-val">—%</span>
+      </div>
+      <div class="stat-block">
+        <span class="stat-label">FRAMES</span>
+        <span class="stat-value" id="frame-val">0</span>
+      </div>
+      <div class="stat-block">
+        <span class="stat-label">MODE</span>
+        <span class="stat-value" id="mode-val">IDLE</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+
+      <section class="panel">
+        <div class="panel-title"><span class="panel-icon">◈</span> CONNECTION</div>
+        <button class="btn btn-primary" id="btn-connect" onclick="connect()">
+          <span class="btn-icon">⬡</span> CONNECT DRONE
+        </button>
+        <div class="info-row">
+          <span class="info-key">IP</span>
+          <span class="info-val">192.168.10.1</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">PORT</span>
+          <span class="info-val">8889 UDP</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><span class="panel-icon">◈</span> FLIGHT OPS</div>
+        <button class="btn btn-success" id="btn-takeoff" onclick="takeoff()" disabled>
+          <span class="btn-icon">↑</span> TAKEOFF
+        </button>
+        <button class="btn btn-warning" id="btn-land" onclick="land()" disabled>
+          <span class="btn-icon">↓</span> LAND
+        </button>
+        <button class="btn btn-danger" id="btn-emergency" onclick="emergency()">
+          <span class="btn-icon">⚠</span> E-STOP
+        </button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><span class="panel-icon">◈</span> SURVEY</div>
+        <button class="btn btn-scan" id="btn-scan" onclick="startScan()" disabled>
+          <span class="btn-icon">⟳</span> 360° SCAN
+        </button>
+        <div class="progress-wrap" id="progress-wrap" style="display:none">
+          <div class="progress-track">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <div class="progress-label" id="progress-label">0 / 0</div>
+        </div>
+        <div class="info-row">
+          <span class="info-key">STEPS</span>
+          <span class="info-val">Continuous</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">MODEL</span>
+          <span class="info-val">YOLOv8n</span>
+        </div>
+      </section>
+
+      <section class="panel panel-log">
+        <div class="panel-title"><span class="panel-icon">◈</span> SYSTEM LOG</div>
+        <div class="log-box" id="log-box"></div>
+      </section>
+
+    </aside>
+
+    <div class="center-col">
+
+      <div class="feed-card">
+        <div class="feed-header">
+          <span class="feed-title">LIVE FEED</span>
+          <div class="live-badge" id="live-badge">
+            <span class="live-dot"></span>STREAM
+          </div>
+          <div class="feed-corner tl"></div>
+          <div class="feed-corner tr"></div>
+          <div class="feed-corner bl"></div>
+          <div class="feed-corner br"></div>
+        </div>
+        <div class="feed-body">
+          <img src="/video_feed" id="feed-img" alt="Drone Feed" />
+          <div class="feed-overlay">
+            <div class="crosshair-h"></div>
+            <div class="crosshair-v"></div>
+          </div>
+          <div class="feed-hud">
+            <span id="hud-status">STANDBY</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-card">
+        <div class="gallery-header">
+          <div class="gallery-tabs">
+            <button class="tab-btn active" id="tab-detected" onclick="switchTab('detected')">
+              DETECTED <span class="tab-count" id="count-detected">0</span>
+            </button>
+            <button class="tab-btn" id="tab-raw" onclick="switchTab('raw')">
+              RAW <span class="tab-count" id="count-raw">0</span>
+            </button>
+          </div>
+          <button class="btn-refresh" onclick="loadFrames()">⟳ REFRESH</button>
+        </div>
+
+        <div class="gallery-grid" id="gallery-grid">
+          <div class="gallery-empty" id="gallery-empty">
+            <div class="empty-icon">⬡</div>
+            <p>No frames yet — run a 360° scan</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <div class="lb-inner" onclick="event.stopPropagation()">
+      <button class="lb-close" onclick="closeLightbox()">✕</button>
+      <img src="" id="lb-img" alt="" />
+      <div class="lb-caption" id="lb-caption"></div>
+    </div>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
